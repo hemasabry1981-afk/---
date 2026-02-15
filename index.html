@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>عداد الركعات</title>
+  <style>
+    :root{
+      --bg:#0b0f14; --card:#121826; --text:#e7eefc; --muted:rgba(231,238,252,.7);
+      --border:rgba(231,238,252,.12); --green:#22c55e; --red:#ef4444; --blue:#60a5fa; --amber:#f59e0b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--text)}
+    header{position:sticky;top:0;background:rgba(11,15,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:14px 16px;z-index:10}
+    .header-content{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+    .title-group{display:flex;flex-direction:column;gap:3px}
+    header h1{margin:0;font-size:18px;font-weight:900}
+    .sub-title{font-size:11px;font-weight:600;color:var(--muted)}
+    .tabs{display:flex;gap:8px}
+    .tab{padding:8px 12px;border-radius:12px;border:1px solid var(--border);font-weight:900;cursor:pointer;user-select:none}
+    .tab.active{background:rgba(231,238,252,.08)}
+    .wrap{max-width:880px;margin:0 auto;padding:16px}
+    .grid{display:grid;gap:12px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    label{font-weight:800}
+    select,input[type="number"]{
+      background:transparent;color:var(--text);border:1px solid var(--border);border-radius:12px;padding:10px 12px;outline:none;width:100%;max-width:240px
+    }
+    option{color:#111}
+    .chips{display:flex;gap:8px;flex-wrap:wrap}
+    .chip{border:1px solid var(--border);border-radius:14px;padding:10px 12px;cursor:pointer;user-select:none;font-weight:900;min-width:52px;text-align:center}
+    .chip.active{border-color:rgba(34,197,94,.7);background:rgba(34,197,94,.12);color:var(--green)}
+    .big{text-align:center;padding:18px 14px}
+    .big .label{font-weight:900;font-size:18px}
+    .big .num{font-size:92px;font-weight:950;line-height:1;margin:8px 0}
+    .big .status{font-weight:900;color:var(--muted)}
+    .big .status.done{color:var(--green)}
+    .buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button{
+      border:1px solid var(--border);border-radius:14px;padding:14px 12px;font-size:16px;font-weight:950;cursor:pointer;background:transparent;color:var(--text)
+    }
+    button.primary{background:rgba(96,165,250,.15);border-color:rgba(96,165,250,.45)}
+    button.danger{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.45)}
+    button.success{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.45)}
+    .hint{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.7}
+    .list{display:grid;gap:10px}
+    .item{border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .item .meta{color:var(--muted);font-size:13px;margin-top:4px}
+    .item .title{font-weight:950}
+    .topbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .spacer{flex:1}
+    .small{font-size:12px;color:var(--muted)}
+    .toast{
+      position:fixed;bottom:16px;right:16px;left:16px;max-width:880px;margin:0 auto;
+      background:rgba(18,24,38,.95);border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:none;font-weight:900
+    }
+    .toast.show{display:block}
+  </style>
+</head>
+
+<body>
+<header>
+  <div class="header-content">
+    <div class="title-group">
+      <h1>عداد الركعات</h1>
+      <div class="sub-title">تصميم وتنفيذ لجنة التكنولوجيا والابتكار بكلية الهندسة ببنها - جامعة بنها</div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" id="tabCounter">العداد</div>
+      <div class="tab" id="tabLog">السجل</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- COUNTER -->
+  <div id="pageCounter" class="grid">
+    <div class="card">
+      <div class="row">
+        <label for="prayer">الصلاة:</label>
+        <select id="prayer">
+          <option>الفجر</option><option>الظهر</option><option>العصر</option><option>المغرب</option><option>العشاء</option><option>سنة/نافلة</option><option>الوتر</option>
+        </select>
+
+        <div class="spacer"></div>
+        <div class="small" id="startedAt">بدأنا: —</div>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="row">
+        <label>الهدف:</label>
+        <div class="chips" id="chips">
+          <div class="chip" data-t="1">١</div>
+          <div class="chip" data-t="2">٢</div>
+          <div class="chip" data-t="3">٣</div>
+          <div class="chip" data-t="4">٤</div>
+        </div>
+
+        <div class="spacer"></div>
+
+        <label for="customTarget">مخصص:</label>
+        <input id="customTarget" type="number" min="1" max="99" value="4" />
+      </div>
+
+      <div style="height:10px"></div>
+
+      <div class="row">
+        <label style="display:flex;gap:8px;align-items:center;cursor:pointer">
+          <input type="checkbox" id="voiceOn" checked />
+          العد الصوتي
+        </label>
+
+        <label for="voiceLang">اللهجة:</label>
+        <select id="voiceLang" style="max-width:180px">
+          <option value="ar-EG">مصرية (ar-EG)</option>
+          <option value="ar-SA" selected>سعودية (ar-SA)</option>
+          <option value="ar">عربية عامة (ar)</option>
+        </select>
+
+        <div class="spacer"></div>
+        <button id="btnVoiceTest" class="primary">🔊 اختبار الصوت</button>
+      </div>
+
+      <div class="hint">
+        لو التطبيق لا يعمل داخل “متصفح واتساب/تلجرام”، افتحه في Chrome مباشرة.
+      </div>
+    </div>
+
+    <div class="card big">
+      <div class="label">الركعة الحالية</div>
+      <div class="num" id="rakahNum">0</div>
+      <div class="status" id="statusText">اضغط بعد كل ركعة</div>
+    </div>
+
+    <div class="card">
+      <div class="buttons">
+        <button id="btnBack">➖ تراجع</button>
+        <button class="primary" id="btnNext">➕ ركعة</button>
+        <button class="success" id="btnSave">💾 حفظ في السجل</button>
+        <button class="danger" id="btnNew">🔄 صلاة جديدة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div id="pageLog" class="grid" style="display:none">
+    <div class="card">
+      <div class="topbar">
+        <div style="font-weight:950">سجل الصلاة</div>
+        <div class="spacer"></div>
+        <button id="btnRefresh">↻ تحديث</button>
+        <button class="danger" id="btnClear">🗑️ مسح الكل</button>
+      </div>
+      <div class="hint" id="todayLabel">اليوم: —</div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950;margin-bottom:8px">سجل اليوم</div>
+      <div class="list" id="todayList"></div>
+    </div>
+
+    <div class="card">
+      <div style="font-weight:950;margin-bottom:8px">كل السجل</div>
+      <div class="list" id="allList"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  // ===== Voice (stable) =====
+  function voiceEnabled(){
+    var el = document.getElementById('voiceOn');
+    return !!(el && el.checked);
+  }
+  function voiceLang(){
+    var el = document.getElementById('voiceLang');
+    return (el && el.value) ? el.value : 'ar-SA';
+  }
+  function speak(text){
+    if(!voiceEnabled()) return;
+    if(!('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var msg = new SpeechSynthesisUtterance(String(text));
+      msg.lang = voiceLang();
+      msg.rate = 0.9;
+      msg.pitch = 1;
+      window.speechSynthesis.speak(msg);
+    }catch(e){}
+  }
+
+  // ===== Utilities =====
+  function $(id){ return document.getElementById(id); }
+  function pad2(n){ n = String(n); return n.length<2 ? ('0'+n) : n; }
+  function now(){ return new Date(); }
+  function fmtDate(d){ return d.getFullYear()+'/'+pad2(d.getMonth()+1)+'/'+pad2(d.getDate()); }
+  function fmtTime(d){
+    var h24=d.getHours();
+    var h=((h24+11)%12)+1;
+    var m=pad2(d.getMinutes());
+    var ampm=h24>=12?'م':'ص';
+    return pad2(h)+':'+m+' '+ampm;
+  }
+  function sameDay(a,b){
+    return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate();
+  }
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function(){ t.classList.remove('show'); }, 1600);
+  }
+  function vibrate(p){ if(navigator.vibrate) navigator.vibrate(p); }
+
+  // ===== Storage =====
+  var LOG_KEY='prayer_log_v1';
+  function loadLogs(){
+    try{
+      var raw = localStorage.getItem(LOG_KEY);
+      if(!raw) return [];
+      var arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr : [];
+    }catch(e){ return []; }
+  }
+  function saveLogs(logs){ localStorage.setItem(LOG_KEY, JSON.stringify(logs)); }
+  function addLog(entry){
+    var logs = loadLogs();
+    logs.unshift(entry);
+    saveLogs(logs);
+  }
+  function removeLog(id){
+    var logs = loadLogs().filter(function(x){ return x.id !== id; });
+    saveLogs(logs);
+  }
+  function clearLogs(){ localStorage.removeItem(LOG_KEY); }
+
+  // ===== Defaults =====
+  function defaultTarget(prayer){
+    if(prayer==='الفجر') return 2;
+    if(prayer==='المغرب') return 3;
+    if(prayer==='الوتر') return 1;
+    if(prayer==='الظهر' || prayer==='العصر' || prayer==='العشاء') return 4;
+    return 2;
+  }
+
+  // ===== State =====
+  var state = {
+    rakah: 0,
+    prayer: 'الفجر',
+    target: 2,
+    alerted: false,
+    startedAt: now(),
+    autoSaved: false
+  };
+
+  function updateUI(){
+    $('rakahNum').textContent = state.rakah;
+    $('startedAt').textContent = 'بدأنا: ' + fmtTime(state.startedAt);
+
+    var done = state.rakah >= state.target;
+    var st = $('statusText');
+    st.textContent = done ? '✅ اكتملت الركعات' : 'اضغط بعد كل ركعة';
+    if(done) st.classList.add('done'); else st.classList.remove('done');
+
+    var chips = document.querySelectorAll('.chip');
+    chips.forEach(function(ch){
+      var t = Number(ch.getAttribute('data-t'));
+      if(t === state.target) ch.classList.add('active'); else ch.classList.remove('active');
+    });
+
+    $('customTarget').value = state.target;
+  }
+
+  function setTarget(t){
+    t = Math.max(1, Math.min(99, Number(t)||1));
+    state.target = t;
+    state.alerted = state.rakah >= state.target;
+    if(state.rakah < state.target) state.autoSaved = false;
+    updateUI();
+    vibrate([40]);
+    speak('تم ضبط الهدف');
+  }
+
+  function setPrayer(p){
+    state.prayer = p;
+    state.rakah = 0;
+    state.target = defaultTarget(p);
+    state.alerted = false;
+    state.startedAt = now();
+    state.autoSaved = false;
+    updateUI();
+    vibrate([40]);
+    speak('تم اختيار ' + p);
+  }
+
+  function newSession(){
+    state.rakah = 0;
+    state.alerted = false;
+    state.startedAt = now();
+    state.autoSaved = false;
+    updateUI();
+    vibrate([80,60,80]);
+    speak('بدأت صلاة جديدة');
+  }
+
+  function saveCurrent(completed){
+    var end = now();
+    addLog({
+      id: String(Date.now()) + '_' + state.prayer + '_' + state.target,
+      prayerName: state.prayer,
+      target: state.target,
+      finalRakah: state.rakah,
+      startTime: state.startedAt.toISOString(),
+      endTime: end.toISOString(),
+      completed: !!completed
+    });
+    renderLogs();
+  }
+
+  function onNext(){
+    state.rakah += 1;
+    updateUI();
+    vibrate([35]);
+    speak('الركعة ' + state.rakah);
+
+    if(!state.alerted && state.rakah >= state.target){
+      state.alerted = true;
+      vibrate([0,120,80,120,80,120]);
+      setTimeout(function(){ speak('اكتملت الصلاة، تقبل الله منك'); }, 900);
+
+      if(!state.autoSaved){
+        state.autoSaved = true;
+        saveCurrent(true);
+        toast('تم حفظ الصلاة في السجل ✅');
+      }
+    }
+  }
+
+  function onBack(){
+    if(state.rakah <= 0) return;
+    state.rakah -= 1;
+    state.alerted = state.rakah >= state.target;
+    if(state.rakah < state.target) state.autoSaved = false;
+    updateUI();
+    vibrate([25]);
+    speak('تراجع');
+  }
+
+  // ===== Logs UI =====
+  function durationText(ms){
+    var s = Math.floor(ms/1000);
+    var m = Math.floor(s/60);
+    var r = s%60;
+    return m+'د '+r+'ث';
+  }
+
+  function renderLogs(){
+    var logs = loadLogs().map(function(e){
+      e.start = new Date(e.startTime);
+      e.end = new Date(e.endTime);
+      return e;
+    }).sort(function(a,b){ return b.end - a.end; });
+
+    var today = logs.filter(function(e){ return sameDay(e.end, now()); });
+    $('todayLabel').textContent = 'اليوم: ' + fmtDate(now());
+
+    function makeItem(e){
+      var dur = durationText(e.end - e.start);
+      var title = e.prayerName + ' — ' + e.finalRakah + '/' + e.target + ' ' + (e.completed ? '✅' : '⚠️');
+      var meta  = fmtDate(e.end) + ' | ' + fmtTime(e.start) + ' → ' + fmtTime(e.end) + ' | المدة: ' + dur;
+
+      var div = document.createElement('div');
+      div.className = 'item';
+      div.innerHTML =
+        '<div>' +
+          '<div class="title">'+ title +'</div>' +
+          '<div class="meta">'+ meta +'</div>' +
+        '</div>' +
+        '<button class="danger" style="padding:10px 12px">حذف</button>';
+
+      div.querySelector('button').onclick = function(){
+        removeLog(e.id);
+        renderLogs();
+        toast('تم الحذف');
+        speak('تم الحذف');
+      };
+      return div;
+    }
+
+    var todayList = $('todayList');
+    var allList   = $('allList');
+    todayList.innerHTML = '';
+    allList.innerHTML = '';
+
+    if(today.length === 0){
+      var p = document.createElement('div');
+      p.className = 'small';
+      p.textContent = 'لا يوجد سجلات اليوم بعد.';
+      todayList.appendChild(p);
+    } else {
+      today.forEach(function(e){ todayList.appendChild(makeItem(e)); });
+    }
+
+    if(logs.length === 0){
+      var p2 = document.createElement('div');
+      p2.className = 'small';
+      p2.textContent = 'السجل فارغ.';
+      allList.appendChild(p2);
+    } else {
+      logs.forEach(function(e){ allList.appendChild(makeItem(e)); });
+    }
+  }
+
+  // ===== Tabs =====
+  function showPage(which){
+    var counter = $('pageCounter');
+    var log = $('pageLog');
+    var t1 = $('tabCounter');
+    var t2 = $('tabLog');
+
+    if(which === 'counter'){
+      counter.style.display = '';
+      log.style.display = 'none';
+      t1.classList.add('active');
+      t2.classList.remove('active');
+    } else {
+      counter.style.display = 'none';
+      log.style.display = '';
+      t2.classList.add('active');
+      t1.classList.remove('active');
+      renderLogs();
+      speak('السجل');
+    }
+  }
+
+  // ===== Bind =====
+  $('tabCounter').onclick = function(){ showPage('counter'); };
+  $('tabLog').onclick = function(){ showPage('log'); };
+
+  $('prayer').addEventListener('change', function(e){ setPrayer(e.target.value); });
+
+  document.querySelectorAll('.chip').forEach(function(ch){
+    ch.onclick = function(){ setTarget(Number(ch.getAttribute('data-t'))); };
+  });
+
+  $('customTarget').addEventListener('change', function(e){ setTarget(e.target.value); });
+
+  $('btnNext').onclick = onNext;
+  $('btnBack').onclick = onBack;
+
+  $('btnSave').onclick = function(){
+    saveCurrent(state.rakah >= state.target);
+    toast('تم الحفظ في السجل ✅');
+    speak('تم الحفظ');
+  };
+
+  $('btnNew').onclick = newSession;
+
+  $('btnRefresh').onclick = function(){ renderLogs(); speak('تحديث'); };
+
+  $('btnClear').onclick = function(){
+    if(confirm('هل تريد مسح كل السجل؟')){
+      clearLogs();
+      renderLogs();
+      toast('تم مسح السجل');
+      speak('تم مسح السجل');
+    }
+  };
+
+  $('btnVoiceTest').onclick = function(){
+    speak('اختبار الصوت. العد الصوتي يعمل.');
+    toast('اختبار الصوت');
+  };
+
+  // ===== Init =====
+  state.prayer = $('prayer').value;
+  state.target = defaultTarget(state.prayer);
+  state.startedAt = now();
+  $('todayLabel').textContent = 'اليوم: ' + fmtDate(now());
+  updateUI();
+</script>
+</body>
+</html>
